@@ -79,7 +79,7 @@ const INSPECTOR_L10N = new LocalizationHelper(
   "devtools/client/locales/inspector.properties"
 );
 const {
-  FluentL10n,
+  getFluentBundles,
 } = require("resource://devtools/client/shared/fluent-l10n/fluent-l10n.js");
 
 // Sidebar dimensions
@@ -178,7 +178,7 @@ class Inspector extends EventEmitter {
   // Map [panel id => panel instance]
   // Stores all the instances of sidebar panels like rule view, computed view, ...
   #panels = new Map();
-  #fluentL10n;
+  #fluentBundles;
   #defaultStartupNode;
   #defaultStartupNodeDomReference;
   #defaultStartupNodeSelectionReason;
@@ -219,8 +219,9 @@ class Inspector extends EventEmitter {
     // Localize all the nodes containing a data-localization attribute.
     localizeMarkup(this.panelDoc);
 
-    this.#fluentL10n = new FluentL10n();
-    await this.#fluentL10n.init(["devtools/client/compatibility.ftl"]);
+    this.#fluentBundles = await getFluentBundles([
+      "devtools/client/compatibility.ftl",
+    ]);
 
     // Add the class that will display the main inspector panel with: search input,
     // markup view and breadcrumbs.
@@ -587,8 +588,8 @@ class Inspector extends EventEmitter {
     return this.#cssProperties.cssProperties;
   }
 
-  get fluentL10n() {
-    return this.#fluentL10n;
+  get fluentBundles() {
+    return this.#fluentBundles;
   }
 
   // Duration in milliseconds after which to hide the highlighter for the picked node.

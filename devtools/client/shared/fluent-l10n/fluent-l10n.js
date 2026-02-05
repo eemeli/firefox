@@ -7,36 +7,30 @@
 const FluentReact = require("resource://devtools/client/shared/vendor/fluent-react.js");
 
 /**
+ * @param {string[]} resourceIds
+ * @returns {Promise<FluentBundle[]>}
+ */
+function getFluentBundles(resourceIds) {
+  const locales = Services.locale.appLocalesAsBCP47;
+  const generator = L10nRegistry.getInstance().generateBundles(
+    locales,
+    resourceIds
+  );
+  return Array.fromAsync(generator);
+}
+
+/**
  * Wrapper over FluentReact. It encapsulates instantiation of the localization
  * bundles, and offers a simpler way of accessing `getString`.
  */
 class FluentL10n {
   /**
    * Initializes the wrapper, generating the bundles for the given resource ids.
-   * It can optionally add the right attributes to the document element.
    *
    * @param {Array} resourceIds
-   * @param {object} [options]
-   * @param {boolean} [options.setAttributesOnDocument]
    */
-  async init(resourceIds, { setAttributesOnDocument } = {}) {
-    if (setAttributesOnDocument) {
-      const primaryLocale = Services.locale.appLocalesAsBCP47[0];
-      document.documentElement.setAttribute("lang", primaryLocale);
-      const direction = Services.locale.isAppLocaleRTL ? "rtl" : "ltr";
-      document.documentElement.setAttribute("dir", direction);
-    }
-
-    const locales = Services.locale.appLocalesAsBCP47;
-    const generator = L10nRegistry.getInstance().generateBundles(
-      locales,
-      resourceIds
-    );
-
-    this._bundles = [];
-    for await (const bundle of generator) {
-      this._bundles.push(bundle);
-    }
+  async init(resourceIds) {
+    this._bundles = await getFluentBundles(resourceIds);
     this._reactLocalization = new FluentReact.ReactLocalization(this._bundles);
   }
 
@@ -61,5 +55,5 @@ class FluentL10n {
   }
 }
 
-// Export the class
+exports.getFluentBundles = getFluentBundles;
 exports.FluentL10n = FluentL10n;

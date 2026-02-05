@@ -44,6 +44,7 @@ loader.lazyGetter(this, "AppErrorBoundary", () =>
 const {
   setupServiceContainer,
 } = require("resource://devtools/client/webconsole/service-container.js");
+const { getFluentBundles } = require("../shared/fluent-l10n/fluent-l10n");
 
 loader.lazyRequireGetter(
   this,
@@ -60,7 +61,7 @@ loader.lazyGetter(this, "L10N", function () {
 // Only Browser Console needs Fluent bundles at the moment
 loader.lazyRequireGetter(
   this,
-  "FluentL10n",
+  "getFluentBundles",
   "resource://devtools/client/shared/fluent-l10n/fluent-l10n.js",
   true
 );
@@ -107,9 +108,7 @@ class WebConsoleWrapper extends EventEmitter {
 
     let fluentBundles;
     if (webConsoleUI.isBrowserConsole) {
-      const fluentL10n = new FluentL10n();
-      await fluentL10n.init(["devtools/client/toolbox.ftl"]);
-      fluentBundles = fluentL10n.getBundles();
+      fluentBundles = await getFluentBundles(["devtools/client/toolbox.ftl"]);
     }
 
     return new Promise(resolve => {

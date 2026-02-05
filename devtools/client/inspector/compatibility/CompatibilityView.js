@@ -85,7 +85,7 @@ class CompatibilityView {
       },
       LocalizationProvider(
         {
-          bundles: this.inspector.fluentL10n.getBundles(),
+          bundles: this.inspector.fluentBundles,
           parseMarkup: this.#parseMarkup,
         },
         compatibilityApp

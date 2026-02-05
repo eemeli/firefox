@@ -180,6 +180,10 @@ declare namespace MockedExports {
       get: (name: string) => string;
       exists: (name: string) => boolean;
     };
+    locale: {
+      appLocalesAsBCP47: readonly string[];
+      isAppLocaleRTL: boolean;
+    };
     prefs: nsIPrefBranch;
     profiler: {
       StartProfiler: (

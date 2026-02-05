@@ -19,5 +19,5 @@ class FluentL10n {
   }
 }
 
-// Export the class
+exports.getFluentBundles = async () => [];
 exports.FluentL10n = FluentL10n;

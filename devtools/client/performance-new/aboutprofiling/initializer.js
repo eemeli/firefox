@@ -50,7 +50,7 @@ const ReactDOM = require("resource://devtools/client/shared/vendor/react-dom.mjs
 const React = require("resource://devtools/client/shared/vendor/react.mjs");
 const FluentReact = require("resource://devtools/client/shared/vendor/fluent-react.js");
 const {
-  FluentL10n,
+  getFluentBundles,
 } = require("resource://devtools/client/shared/fluent-l10n/fluent-l10n.js");
 const Provider = React.createFactory(
   require("resource://devtools/client/shared/vendor/react-redux.js").Provider
@@ -85,19 +85,18 @@ async function gInit(
 ) {
   const store = createStore(reducers);
 
-  const l10n = new FluentL10n();
-  await l10n.init(
-    [
-      "devtools/client/perftools.ftl",
-      // For -brand-shorter-name used in some profiler preset descriptions.
-      "branding/brand.ftl",
-      // Needed for the onboarding UI
-      "toolkit/branding/brandings.ftl",
-    ],
-    {
-      setAttributesOnDocument: true,
-    }
-  );
+  const locales = Services.locale.appLocalesAsBCP47;
+  document.documentElement.setAttribute("lang", locales[0]);
+  const direction = Services.locale.isAppLocaleRTL ? "rtl" : "ltr";
+  document.documentElement.setAttribute("dir", direction);
+
+  const bundles = await getFluentBundles([
+    "devtools/client/perftools.ftl",
+    // For -brand-shorter-name used in some profiler preset descriptions.
+    "branding/brand.ftl",
+    // Needed for the onboarding UI
+    "toolkit/branding/brandings.ftl",
+  ]);
 
   // Do some initialization, especially with privileged things that are part of the
   // the browser.
@@ -115,7 +114,7 @@ async function gInit(
     Provider(
       { store },
       LocalizationProvider(
-        { bundles: l10n.getBundles() },
+        { bundles },
         React.createElement(
           React.Fragment,
           null,
