@@ -674,6 +674,11 @@ Preferences.addSetting({
 Preferences.addSetting({
   id: "acceptLanguages",
   pref: "intl.accept_languages",
+  setup(emitChange) {
+    Services.obs.addObserver(emitChange, "intl:app-locales-changed");
+    return () =>
+      Services.obs.removeObserver(emitChange, "intl:app-locales-changed");
+  },
   get(prefVal, _, setting) {
     if (setting.pref.defaultValue != prefVal) {
       const prefLanguages = [];

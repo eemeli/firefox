@@ -17,4 +17,6 @@ tags = "os_integration"
 
 ["browser_use_system_locale.js"]
 
+["browser_website_language_locale_change.js"]
+
 ["browser_website_language_reorder.js"]
