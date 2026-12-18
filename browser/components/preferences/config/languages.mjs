@@ -205,6 +205,40 @@ Preferences.addSetting({
   pref: "intl.multilingual.downloadEnabled",
 });
 
+const USE_OS_LOCALES_PREF = "intl.regional_prefs.use_os_locales";
+
+/**
+ * @returns {LocaleCode} The OS regional preferences locale, or "" if unknown.
+ */
+function getOSLocale() {
+  let osPrefs = Cc["@mozilla.org/intl/ospreferences;1"].getService(
+    Ci.mozIOSPreferences
+  );
+  return osPrefs.regionalPrefsLocales[0] ?? "";
+}
+
+/**
+ * @param {Record<string, any>} deps
+ * @returns {LocaleCode} The pending browser locale, or the current one.
+ */
+function getBrowserLocale(deps) {
+  let setting = /** @type {BrowserLanguagesSetting} */ (
+    /** @type {unknown} */ (deps.browserLanguages.config.asyncSetting)
+  );
+  return setting.pendingLocale ?? setting.currentLocale;
+}
+
+/**
+ * @param {LocaleCode} a
+ * @param {LocaleCode} b
+ * @returns {boolean} Whether both are set and have the same language.
+ */
+function languageMatches(a, b) {
+  return Boolean(
+    a && b && new Intl.Locale(a).language == new Intl.Locale(b).language
+  );
+}
+
 /**
  * @param {Locale} locale
  * @returns {SettingOptionConfig}
@@ -362,6 +396,9 @@ class BrowserLanguagesSetting extends Preferences.AsyncSetting {
     let newLocales = Array.from(
       new Set([code, ...Services.locale.requestedLocales]).values()
     );
+    if (!languageMatches(this.currentLocale, code)) {
+      Services.prefs.clearUserPref(USE_OS_LOCALES_PREF);
+    }
     this.#updateLocales(newLocales);
   }
 
@@ -613,11 +650,24 @@ Preferences.addSetting({
 
 Preferences.addSetting({
   id: "useSystemLocale",
-  pref: "intl.regional_prefs.use_os_locales",
-  visible() {
-    let appLocale = Services.locale.appLocale;
-    let systemLocale = Services.locale.regionalPrefsLocale;
-    return appLocale.split("-u-")[0] != systemLocale.split("-u-")[0];
+  pref: USE_OS_LOCALES_PREF,
+  deps: ["browserLanguages"],
+  get(prefVal, deps) {
+    if (
+      prefVal ||
+      Services.prefs.prefHasUserValue(USE_OS_LOCALES_PREF) ||
+      Services.prefs.prefIsLocked(USE_OS_LOCALES_PREF)
+    ) {
+      return prefVal;
+    }
+    return languageMatches(getBrowserLocale(deps), getOSLocale());
+  },
+  visible(deps) {
+    let appLocale = getBrowserLocale(deps);
+    let osLocale = getOSLocale();
+    return (
+      osLocale != "" && appLocale.split("-u-")[0] != osLocale.split("-u-")[0]
+    );
   },
 });
 
@@ -834,7 +884,7 @@ SettingGroupManager.registerGroups({
         id: "useSystemLocale",
         l10nId: "use-system-locale",
         get l10nArgs() {
-          let systemLocale = Services.locale.regionalPrefsLocale;
+          let systemLocale = getOSLocale();
           let [displayName] = Services.intl.getLocaleDisplayNames(
             undefined,
             [systemLocale],

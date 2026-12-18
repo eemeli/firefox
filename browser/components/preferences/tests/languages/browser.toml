@@ -15,4 +15,6 @@ tags = "os_integration"
 
 ["browser_languages_pane.js"]
 
+["browser_use_system_locale.js"]
+
 ["browser_website_language_reorder.js"]

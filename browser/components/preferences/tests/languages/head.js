@@ -175,7 +175,7 @@ function getAvailableLocales(doc) {
  * @param {string} locale BCP-47 locale tag; must already be available in the picker.
  * @returns {Promise<void>}
  */
-async function changeLocale(doc, locale) {
+async function changeAppLocale(doc, locale) {
   let sc = getSettingControl("browserLanguagePreferred", doc.defaultView);
   await changeMozSelectValue(sc.controlEl, locale);
 }

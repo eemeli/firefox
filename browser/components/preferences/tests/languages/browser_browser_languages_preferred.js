@@ -50,7 +50,7 @@ add_task(async function testLanguageChangeShowsRestartConfirmation() {
 
   assertRestartMessageHidden(doc);
 
-  await changeLocale(doc, "fr");
+  await changeAppLocale(doc, "fr");
   await waitForRestartMessage(doc);
 
   await addon.uninstall();
@@ -75,7 +75,7 @@ add_task(async function testLanguageChangeLiveReload() {
   let doc = await openLanguagesPrefs();
   await waitForLanguageUI(doc);
 
-  await changeLocale(doc, "fr");
+  await changeAppLocale(doc, "fr");
 
   await TestUtils.waitForCondition(
     () => Services.locale.requestedLocales.includes("fr"),

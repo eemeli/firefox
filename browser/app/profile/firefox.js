@@ -1600,8 +1600,6 @@ pref("browser.proton.toolbar.version", 0);
 // 2 and other values, nothing
 pref("browser.backspace_action", 2);
 
-pref("intl.regional_prefs.use_os_locales", false);
-
 pref("browser.send_pings", false);
 
 pref("browser.geolocation.warning.infoURL", "https://www.mozilla.org/%LOCALE%/firefox/geolocation/");

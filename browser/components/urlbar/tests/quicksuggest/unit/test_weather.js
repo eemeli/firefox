@@ -270,11 +270,11 @@ add_task(async function locale_nonEnglish() {
  * language; otherwise it prefers the app locale. For example, assuming the OS
  * locale is en-CA, then if the app locale is en-US it will prefer en-CA since
  * both are English, but if the app locale is de it will prefer de. If the pref
- * `intl.regional_prefs.use_os_locales` is set, then the OS locale is always
- * preferred.
+ * `intl.regional_prefs.use_os_locales` is set to true, then the OS locale is
+ * always preferred, and if it is set to false, then the app locale is.
  *
- * This function tests a given set of locales with and without
- * `intl.regional_prefs.use_os_locales` set.
+ * This function tests a given set of locales with the pref unset, and with it
+ * set to true.
  *
  * @param {object} options
  *   Options
@@ -306,8 +306,8 @@ async function doLocaleTest({ shouldRunTask, osUnit, unitsByLocale }) {
     "Initial app locale should be en-US"
   );
   Assert.ok(
-    !Services.prefs.getBoolPref("intl.regional_prefs.use_os_locales"),
-    "intl.regional_prefs.use_os_locales should be false initially"
+    !Services.prefs.prefHasUserValue("intl.regional_prefs.use_os_locales"),
+    "intl.regional_prefs.use_os_locales should have no user value initially"
   );
 
   // Check locales.

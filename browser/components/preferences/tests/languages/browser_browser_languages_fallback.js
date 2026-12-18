@@ -52,7 +52,7 @@ add_task(async function testFallbackVisibleWithMultipleLanguages() {
     "Fallback is hidden while preferred matches the default locale"
   );
 
-  await changeLocale(doc, "fr");
+  await changeAppLocale(doc, "fr");
   await waitForSettingVisible("browserLanguageFallback", win);
 
   await addon.uninstall();
@@ -110,7 +110,7 @@ add_task(async function testFallbackOnlyShowsInstalledLocales() {
   await waitForLanguageUI(doc);
 
   // Fallback only becomes visible once preferred differs from the default.
-  await changeLocale(doc, "fr");
+  await changeAppLocale(doc, "fr");
 
   let fallbackControl = getSettingControl("browserLanguageFallback", win);
   await waitForSettingVisible("browserLanguageFallback", win);
@@ -147,7 +147,7 @@ add_task(async function testFallbackExcludesPreferredLanguage() {
   await waitForLanguageUI(doc);
 
   // Make preferred non-default so the fallback dropdown appears.
-  await changeLocale(doc, "fr");
+  await changeAppLocale(doc, "fr");
 
   let fallbackControl = getSettingControl("browserLanguageFallback", win);
   await waitForSettingVisible("browserLanguageFallback", win);
@@ -187,7 +187,7 @@ add_task(async function testFallbackChangeShowsRestart() {
 
   // Live-reload to fr so preferred != default (fallback becomes visible)
   // without triggering a restart message.
-  await changeLocale(doc, "fr");
+  await changeAppLocale(doc, "fr");
   await TestUtils.waitForCondition(
     () => Services.locale.requestedLocales[0] === "fr",
     "fr is live-applied"
@@ -232,7 +232,7 @@ add_task(async function testFallbackWithRegionalVariants() {
   let win = doc.defaultView;
   await waitForLanguageUI(doc);
 
-  await changeLocale(doc, "es-ES");
+  await changeAppLocale(doc, "es-ES");
   await TestUtils.waitForCondition(
     () => Services.locale.requestedLocales[0] === "es-ES",
     "es-ES is live-applied"

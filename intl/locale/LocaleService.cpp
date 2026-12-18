@@ -39,6 +39,7 @@
 #define URL_FIXUP_SUFFIX_PREF "browser.fixup.alternate.suffix"
 
 #define PSEUDO_LOCALE_PREF "intl.l10n.pseudo"
+#define USE_OS_LOCALES_PREF "intl.regional_prefs.use_os_locales"
 #define REQUESTED_LOCALES_PREF "intl.locale.requested"
 #define WEB_EXPOSED_LOCALES_PREF "intl.locale.privacy.web_exposed"
 
@@ -495,43 +496,27 @@ LocaleService::GetAppLocale(nsACString& aRetVal) {
 
 NS_IMETHODIMP
 LocaleService::GetRegionalPrefsLocale(nsACString& aRetVal) {
-  bool useOSLocales =
-      Preferences::GetBool("intl.regional_prefs.use_os_locales", false);
-  AutoTArray<nsCString, 10> osLocales;
+  bool useOSLocales = Preferences::GetBool(USE_OS_LOCALES_PREF, false);
+  bool isSet = useOSLocales || Preferences::HasUserValue(USE_OS_LOCALES_PREF) ||
+               Preferences::IsLocked(USE_OS_LOCALES_PREF);
 
-  // If the user specified that they want to use OS Regional Preferences
-  // locales, try to retrieve them and use.
-  if (useOSLocales) {
+  if (!isSet || useOSLocales) {
+    AutoTArray<nsCString, 10> osLocales;
     if (NS_SUCCEEDED(
             OSPreferences::GetInstance()->GetRegionalPrefsLocales(osLocales))) {
-      aRetVal = osLocales[0];
-      return NS_OK;
+      if (!isSet) {
+        nsAutoCString appLocale;
+        GetAppLocale(appLocale);
+        useOSLocales = LanguagesMatch(appLocale, osLocales[0]);
+      }
+      if (useOSLocales) {
+        aRetVal = osLocales[0];
+        return NS_OK;
+      }
     }
-
-    // If we fail to retrieve them, return the app locales.
-    GetAppLocale(aRetVal);
-    return NS_OK;
   }
 
-  // Otherwise, fetch OS Regional Preferences locales and compare the first one
-  // to the app locale. If the language subtag matches, we can safely use
-  // the OS Regional Preferences locale.
-  //
-  // This facilitates scenarios such as Firefox in "en-US" and User sets
-  // regional prefs to "en-GB".
-  nsAutoCString appLocale;
-  GetAppLocale(appLocale);
-
-  if (NS_SUCCEEDED(
-          OSPreferences::GetInstance()->GetRegionalPrefsLocales(osLocales)) &&
-      LocaleService::LanguagesMatch(appLocale, osLocales[0])) {
-    aRetVal = osLocales[0];
-    return NS_OK;
-  }
-
-  // Otherwise use the app locale.
-  aRetVal = appLocale;
-  return NS_OK;
+  return GetAppLocale(aRetVal);
 }
 
 NS_IMETHODIMP

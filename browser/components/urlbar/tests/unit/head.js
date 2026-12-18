@@ -1175,6 +1175,7 @@ async function check_results({
       removeResult() {},
     },
     clearTopSitesCache() {},
+    clearL10nCache() {},
   });
 
   if (incompleteSearch) {

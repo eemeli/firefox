@@ -27,4 +27,6 @@ run-if = [
 
 ["test_osPreferences.js"]
 
+["test_regionalPrefsDefault.js"]
+
 ["test_webLocalesChanged.js"]

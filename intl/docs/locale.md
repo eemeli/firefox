@@ -366,13 +366,14 @@ System locale selection does not match the Firefox UI locales.
 Such behavior might lead to a UI case like "Today is 24 października" in an English Firefox
 with Polish date formats.
 
-For that reason, by default, Gecko will *only* look into OS Preferences if the *language*
-portion of the locale of the OS and Firefox match.
+By default, Gecko will only look into OS Preferences
+if the *language* portion of the OS and Firefox locales match.
 That means that if Windows is in "**en**-AU" and Firefox is in "**en**-US" Gecko will look
 into Windows Regional Preferences, but if Windows is in "**de**-CH" and Firefox
 is in "**fr**-FR" it won't.
-In order to force Gecko to look into OS preferences irrelevant of the language match,
-set the flag {js}`intl.regional_prefs.use_os_locales` to {js}`true`.
+
+In order to override the default behavior,
+set the flag {js}`intl.regional_prefs.use_os_locales` to a boolean value.
 
 ### UI Direction
 

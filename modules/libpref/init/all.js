@@ -1457,11 +1457,6 @@ pref("converter.html2txt.header_strategy",  1); // 0 = no indention; 1 = indenti
 // and so should always be read via Services.locale.acceptLanguages.
 pref("intl.accept_languages",               "und");
 
-// this pref allows user to request that all internationalization formatters
-// like date/time formatting, unit formatting, calendars etc. should use
-// OS locale set instead of the app locale set.
-pref("intl.regional_prefs.use_os_locales",  false);
-
 pref("font.cjk_pref_fallback_order",        "zh-cn,zh-hk,zh-tw,ja,ko");
 
 // This pref controls pseudolocales for testing localization.
